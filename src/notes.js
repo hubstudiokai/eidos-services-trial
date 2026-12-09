@@ -16,6 +16,7 @@ async function defaultStore() {
       count: () => prisma.note.count(),
       lastNote: () => prisma.note.findFirst({ orderBy: { createdAt: 'desc' } }),
       add: (body) => prisma.note.create({ data: { body } }),
+      clear: () => prisma.note.deleteMany(),
     };
   }
   return client;
@@ -52,11 +53,20 @@ export async function handleNotes(request, response, render, getStore = defaultS
           <input name="body" required maxlength="200" aria-label="Note" />
           <button type="submit">Ajouter</button>
         </form>
+        <form method="post" action="/notes/clear" style="margin-top: 1rem;">
+          <button type="submit">Effacer toutes les notes</button>
+        </form>
       </section>
   `;
       response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       response.end(render(content, '/notes'));
     } else if (request.method === 'POST') {
+      if (request.url === '/notes/clear') {
+        await store.clear();
+        response.writeHead(303, { Location: '/notes' });
+        response.end();
+        return;
+      }
       const body = new URLSearchParams(await readBody(request)).get('body')?.trim();
       if (!body) {
         response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });

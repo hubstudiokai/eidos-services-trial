@@ -9,6 +9,7 @@ const store = {
   count: async () => notes.length,
   lastNote: async () => notes[notes.length - 1] || null,
   add: async (body) => notes.push({ body, createdAt: new Date() }),
+  clear: async () => { notes.length = 0; },
 };
 let server;
 let base;
@@ -45,4 +46,15 @@ test('adds a note and redirects with 303', async () => {
 test('refuses an empty note', async () => {
   const response = await fetch(`${base}/notes`, { method: 'POST', body: 'body=' });
   assert.equal(response.status, 400);
+});
+
+test('clears all notes', async () => {
+  const response = await fetch(`${base}/notes/clear`, {
+    method: 'POST',
+    redirect: 'manual',
+  });
+  assert.equal(response.status, 303);
+  assert.equal(response.headers.get('location'), '/notes');
+  const html = await (await fetch(`${base}/notes`)).text();
+  assert.match(html, /id="count">0<\/strong>/);
 });
