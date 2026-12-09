@@ -9,7 +9,6 @@ generator client {
 }
 
 model Note {
-  id        Int      @id @default(autoincrement())
-  body      String
-  createdAt DateTime @default(now())
+  id   Int    @id @default(autoincrement())
+  body String
 }
