@@ -4,11 +4,10 @@ import { after, before, test } from 'node:test';
 
 import { handleNotes } from '../src/notes.js';
 
-const notes = [{ body: 'Note de départ', createdAt: new Date('2026-11-18T10:00:00Z') }];
+const notes = [{ body: 'Note de départ' }];
 const store = {
   count: async () => notes.length,
-  lastNote: async () => notes[notes.length - 1] || null,
-  add: async (body) => notes.push({ body, createdAt: new Date() }),
+  add: async (body) => notes.push({ body }),
 };
 let server;
 let base;
@@ -26,7 +25,7 @@ after(() => new Promise((resolve) => server.close(resolve)));
 test('shows the count of notes and a form', async () => {
   const html = await (await fetch(`${base}/notes`)).text();
   assert.match(html, /<strong id="count">1<\/strong>/);
-  assert.match(html, /id="last-date"/);
+  assert.doesNotMatch(html, /last-date|Dernière note/);
   assert.match(html, /<form method="post" action="\/notes">/);
 });
 
